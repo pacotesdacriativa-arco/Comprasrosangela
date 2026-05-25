@@ -1,0 +1,190 @@
+Sim, manda esse código no index.html:
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compras Rosangela</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:linear-gradient(180deg,#fff,#ffe5e8,#d71935);
+  color:#5c0b16;
+}
+.hidden{display:none}
+.tela{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}
+.box,.card{
+  background:rgba(255,255,255,.92);
+  border-radius:30px;
+  padding:24px;
+  box-shadow:0 12px 30px rgba(160,0,30,.18);
+  margin:16px 0;
+}
+.box{text-align:center;max-width:420px;width:100%}
+.logo{font-size:62px;text-align:center}
+h1,h2{text-align:center;color:#c9182b}
+.sub{text-align:center;color:#8f1424;font-weight:bold}
+.container{max-width:520px;margin:auto;padding:22px}
+label{display:block;margin-top:12px;font-weight:bold;color:#8f1424}
+input,select{
+  width:100%;padding:14px;margin-top:7px;
+  border-radius:16px;border:1px solid #ff9aaa;
+  background:#fffafa;font-size:15px;
+}
+button{
+  border:none;border-radius:18px;padding:14px;
+  font-weight:bold;cursor:pointer;
+}
+.btn{
+  width:100%;margin-top:15px;
+  background:linear-gradient(135deg,#d71935,#ff6b7d);
+  color:white;font-size:16px;
+}
+.resumo{
+  background:#fff0f2;
+  border-radius:22px;
+  padding:18px;
+  text-align:center;
+}
+.valor{
+  font-size:30px;
+  font-weight:bold;
+  color:#c9182b;
+  margin-top:8px;
+}
+.linha{
+  display:grid;
+  grid-template-columns:1fr 85px 35px;
+  gap:8px;
+  align-items:center;
+  background:#fffafa;
+  border-bottom:1px solid #ffc6cf;
+  padding:12px 4px;
+}
+.info{font-size:12px;color:#8f1424;margin-top:4px}
+.nome{font-weight:bold;color:#5c0b16}
+.preco{font-weight:bold;color:#c9182b;text-align:right}
+.delete{
+  background:#c9182b;color:white;
+  border-radius:10px;padding:8px;
+}
+footer{text-align:center;font-size:12px;color:#8f1424;margin-top:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="tela" id="inicio">
+  <div class="box">
+    <div class="logo">💳</div>
+    <h1>Compras Rosangela</h1>
+    <p class="sub">Controle suas compras do cartão com facilidade ❤️</p>
+    <button class="btn" onclick="abrirApp()">Abrir controle</button>
+  </div>
+</div>
+<div class="container hidden" id="app">
+  <div class="logo">💳</div>
+  <h1>Compras Rosangela</h1>
+  <p class="sub">Anote tudo que comprar no cartão</p>
+  <div class="card">
+    <h2>Total da fatura</h2>
+    <div class="resumo">
+      <div>Você já gastou:</div>
+      <div class="valor" id="total">R$0,00</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Nova compra</h2>
+    <label>Valor da compra</label>
+    <input type="number" id="valor" placeholder="Ex: 35.90">
+    <label>Data</label>
+    <input type="date" id="data">
+    <label>Local da compra</label>
+    <input type="text" id="local" placeholder="Ex: mercado, farmácia, loja...">
+    <label>O que comprou</label>
+    <input type="text" id="produto" placeholder="Ex: arroz, roupa, remédio...">
+    <label>Pagamento</label>
+    <select id="tipo">
+      <option>À vista</option>
+      <option>Parcelado</option>
+    </select>
+    <label>Parcelas</label>
+    <input type="number" id="parcelas" placeholder="Ex: 3">
+    <button class="btn" onclick="adicionar()">Salvar compra</button>
+  </div>
+  <div class="card">
+    <h2>Compras anotadas</h2>
+    <div id="lista"></div>
+  </div>
+  <footer>Compras Rosangela ❤️</footer>
+</div>
+<script>
+let compras = JSON.parse(localStorage.getItem("comprasRosangela")) || [];
+function abrirApp(){
+  document.getElementById("inicio").style.display="none";
+  document.getElementById("app").classList.remove("hidden");
+  atualizar();
+}
+function dinheiro(v){
+  return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+function salvar(){
+  localStorage.setItem("comprasRosangela", JSON.stringify(compras));
+}
+function adicionar(){
+  let valor = Number(document.getElementById("valor").value);
+  let data = document.getElementById("data").value;
+  let local = document.getElementById("local").value;
+  let produto = document.getElementById("produto").value;
+  let tipo = document.getElementById("tipo").value;
+  let parcelas = document.getElementById("parcelas").value;
+  if(!valor || !data || !local || !produto){
+    alert("Preencha valor, data, local e o que comprou.");
+    return;
+  }
+  compras.push({valor,data,local,produto,tipo,parcelas});
+  salvar();
+  document.getElementById("valor").value="";
+  document.getElementById("data").value="";
+  document.getElementById("local").value="";
+  document.getElementById("produto").value="";
+  document.getElementById("parcelas").value="";
+  atualizar();
+}
+function excluir(index){
+  if(confirm("Excluir essa compra?")){
+    compras.splice(index,1);
+    salvar();
+    atualizar();
+  }
+}
+function atualizar(){
+  let total = compras.reduce((s,c)=>s+c.valor,0);
+  document.getElementById("total").innerText = dinheiro(total);
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  if(compras.length === 0){
+    lista.innerHTML = "<p class='sub'>Nenhuma compra anotada ainda.</p>";
+    return;
+  }
+  compras.slice().reverse().forEach((c,i)=>{
+    let real = compras.length - 1 - i;
+    lista.innerHTML += `
+      <div class="linha">
+        <div>
+          <div class="nome">${c.produto}</div>
+          <div class="info">
+            📍 ${c.local}<br>
+            📅 ${c.data}<br>
+            💳 ${c.tipo}${c.tipo==="Parcelado" && c.parcelas ? " em " + c.parcelas + "x" : ""}
+          </div>
+        </div>
+        <div class="preco">${dinheiro(c.valor)}</div>
+        <button class="delete" onclick="excluir(${real})">x</button>
+      </div>
+    `;
+  });
+}
+</script>
+</body>
+</html>
